@@ -17,6 +17,7 @@ RUN apt-get update \
         libproj-dev \
         libudunits2-dev \
         libssl-dev \
+        curl \
     && find /usr/lib/*-linux-gnu -name "*.a" ! -name "*nonshared*" ! -name "libc.a" ! -name "libm.a" -delete \
     && rm -rf /usr/share/doc/* /usr/share/man/* /var/lib/apt/lists/*
 
@@ -25,7 +26,9 @@ RUN apt-get update \
 ARG NCPUS=-1
 RUN install2.r --error --skipmissing --skipinstalled -n "${NCPUS}" \
         sf terra spData units dplyr methods languageserver httpgd jgd jdv rstudioapi processx ps later jsonlite svglite \
-    && Rscript -e "js <- jsonlite::fromJSON('https://api.github.com/repos/REditorSupport/vscode-R/releases/latest'); urls <- js[['assets']][['browser_download_url']]; u <- urls[endsWith(urls, '.vsix')][1]; tf <- tempfile(fileext = '.vsix'); td <- tempfile(); download.file(u, tf, mode = 'wb', quiet = TRUE); f <- unzip(tf, list = TRUE)[['Name']]; unzip(tf, files = f[startsWith(f, 'extension/dist/resources/sess/')], exdir = td); install.packages(file.path(td, 'extension/dist/resources/sess'), repos = NULL, type = 'source', quiet = TRUE); unlink(c(tf, td), recursive = TRUE)" \
+    && VSIX_TAG="$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/REditorSupport/vscode-R/releases/latest | sed 's#.*/tag/##')" \
+    && curl -fsSL -o /tmp/vscode-r.vsix "https://github.com/REditorSupport/vscode-R/releases/download/${VSIX_TAG}/r-${VSIX_TAG#v}.vsix" \
+    && Rscript -e "tf <- '/tmp/vscode-r.vsix'; td <- tempfile(); f <- unzip(tf, list = TRUE)[['Name']]; unzip(tf, files = f[startsWith(f, 'extension/dist/resources/sess/')], exdir = td); install.packages(file.path(td, 'extension/dist/resources/sess'), repos = NULL, type = 'source', quiet = TRUE); unlink(c(tf, td), recursive = TRUE)" \
     && (find /usr/local/lib/R/site-library/*/libs -name '*.so' -exec strip --strip-unneeded {} + 2>/dev/null || true) \
     && rm -rf /usr/local/lib/R/site-library/*/doc /tmp/downloaded_packages
 
