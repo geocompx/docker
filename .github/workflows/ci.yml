@@ -125,10 +125,10 @@ jobs:
           r-version: 'release'
 
       - name: Setup Quarto
-        uses: quarto-dev/setup-quarto@v1
+        uses: quarto-dev/quarto-actions/setup@v2
 
       - name: Install R dependencies
-        run: R -e "install.packages(c('readr', 'knitr', 'gert'))"
+        run: R -e "install.packages(c('readr', 'knitr', 'rmarkdown'))"
 
       - name: Render README.qmd
         run: quarto render README.qmd

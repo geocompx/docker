@@ -8,4 +8,5 @@
 *.html
 *.md
 *.Rmd
+*.qmd
 *.Rproj

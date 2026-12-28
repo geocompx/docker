@@ -74,7 +74,7 @@ imgs$Image = paste0("[", imgs$image_name, "](https://github.com/geocompx/docker/
 imgs$Command = paste0("[", imgs$command, "](https://github.com/geocompx/docker/blob/main/", 
   ifelse(imgs$image_name == "latest", "Dockerfile", paste0(imgs$image_name, "/Dockerfile")), ")")
 imgs <- imgs[, c("Image", "Command", "size", "Downloads", "description")]
-names(imgs) = c("Image", "Command", "Size", "Downloads", "Description")
+names(imgs) = c("Image", "Command", "Size (compressed, GiB)", "Downloads", "Description")
 ```
 
 ```{r, echo=FALSE}
@@ -97,11 +97,11 @@ RUN install2.r sf terra spData
 
 Available rocker-versioned2 scripts:
 
-- [`install_geospatial.sh`](https://github.com/rocker-org/rocker-versioned2/blob/master/scripts/install_geospatial.sh) — GDAL, PROJ, GEOS + sf, terra, raster, stars, sp
-- [`install_rstudio.sh`](https://github.com/rocker-org/rocker-versioned2/blob/master/scripts/install_rstudio.sh) — RStudio Server with S6 supervisor
-- [`install_python.sh`](https://github.com/rocker-org/rocker-versioned2/blob/master/scripts/install_python.sh) — Python 3 + reticulate
-- [`install_tidyverse.sh`](https://github.com/rocker-org/rocker-versioned2/blob/master/scripts/install_tidyverse.sh) — Tidyverse stack
-- [`install_quarto.sh`](https://github.com/rocker-org/rocker-versioned2/blob/master/scripts/install_quarto.sh) — Quarto CLI
+- [`install_geospatial.sh`](https://github.com/rocker-org/rocker-versioned2/blob/master/scripts/install_geospatial.sh) - GDAL, PROJ, GEOS + sf, terra, raster, stars, sp
+- [`install_rstudio.sh`](https://github.com/rocker-org/rocker-versioned2/blob/master/scripts/install_rstudio.sh) - RStudio Server with S6 supervisor
+- [`install_python.sh`](https://github.com/rocker-org/rocker-versioned2/blob/master/scripts/install_python.sh) - Python 3 + reticulate
+- [`install_tidyverse.sh`](https://github.com/rocker-org/rocker-versioned2/blob/master/scripts/install_tidyverse.sh) - Tidyverse stack
+- [`install_quarto.sh`](https://github.com/rocker-org/rocker-versioned2/blob/master/scripts/install_quarto.sh) - Quarto CLI
 
 ## Examples
 
@@ -149,8 +149,8 @@ docker run -d -p 8786:8787 -v $(pwd):/home/rstudio/data \
 ## Building the images locally
 
 ```bash
-docker build qgis -t geocompx/qgis
-docker build minimal -t geocompx/minimal
+docker build -f qgis/Dockerfile -t geocompx/qgis .
+docker build -f minimal/Dockerfile -t geocompx/minimal .
 ```
 
 ### Using GitHub PAT with BuildKit secret mounts

@@ -29,7 +29,7 @@ RUN install2.r --error --skipmissing --skipinstalled -n "${NCPUS}" \
         sf terra spData units dplyr methods languageserver httpgd jgd jdv rstudioapi processx ps later jsonlite svglite \
     && sh /tmp/install-sess.sh \
     && (find /usr/local/lib/R/site-library/*/libs -name '*.so' -exec strip --strip-unneeded {} + 2>/dev/null || true) \
-    && rm -rf /usr/local/lib/R/site-library/*/doc /tmp/downloaded_packages
+    && rm -rf /usr/local/lib/R/site-library/*/doc /tmp/downloaded_packages /tmp/install-sess.sh
 
 # Default command
 CMD ["R"]

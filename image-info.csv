@@ -1,13 +1,13 @@
 image_name,command,size,description
-buildbook,docker pull ghcr.io/geocompx/buildbook,2.77GB,Pre-configured book build environment
-latest,docker pull ghcr.io/geocompx/latest,1.71GB,Default full geocompx environment
-minimal,docker pull ghcr.io/geocompx/minimal,1.65GB,Lightweight R + core geospatial libs
-minimal-slim,docker pull ghcr.io/geocompx/minimal-slim,0.54GB,Slim R + geospatial without RStudio
-osgeo,docker pull ghcr.io/geocompx/osgeo,2.25GB,R with latest OSGeo GDAL/PROJ/GEOS
-python,docker pull ghcr.io/geocompx/python,0.53GB,Python + geospatial libraries
-pythonr,docker pull ghcr.io/geocompx/pythonr,1.22GB,Python + R + geospatial libraries
-qgis,docker pull ghcr.io/geocompx/qgis,3.37GB,QGIS desktop GIS environment
-rocker-rpy,docker pull ghcr.io/geocompx/rocker-rpy,1.93GB,R + Python scientific stack
-rocker-rpyjl,docker pull ghcr.io/geocompx/rocker-rpyjl,2.90GB,R + Python + Julia multi-language
-rust,docker pull ghcr.io/geocompx/rust,2.65GB,R + Rust toolchain
-suggests,docker pull ghcr.io/geocompx/suggests,2.39GB,Full R dependencies for geocompx
+buildbook,docker pull ghcr.io/geocompx/buildbook,2.77 GiB,Pre-configured book build environment
+latest,docker pull ghcr.io/geocompx/latest,1.71 GiB,Default full geocompx environment
+minimal,docker pull ghcr.io/geocompx/minimal,1.65 GiB,Lightweight R + core geospatial libs
+minimal-slim,docker pull ghcr.io/geocompx/minimal-slim,0.54 GiB,Slim R + geospatial without RStudio
+osgeo,docker pull ghcr.io/geocompx/osgeo,2.25 GiB,R with latest OSGeo GDAL/PROJ/GEOS
+python,docker pull ghcr.io/geocompx/python,0.53 GiB,Python + geospatial libraries
+pythonr,docker pull ghcr.io/geocompx/pythonr,1.22 GiB,Python + R + geospatial libraries
+qgis,docker pull ghcr.io/geocompx/qgis,3.37 GiB,QGIS desktop GIS environment
+rocker-rpy,docker pull ghcr.io/geocompx/rocker-rpy,1.93 GiB,R + Python scientific stack
+rocker-rpyjl,docker pull ghcr.io/geocompx/rocker-rpyjl,2.90 GiB,R + Python + Julia multi-language
+rust,docker pull ghcr.io/geocompx/rust,2.65 GiB,R + Rust toolchain
+suggests,docker pull ghcr.io/geocompx/suggests,2.39 GiB,Full R dependencies for geocompx
