@@ -27,7 +27,8 @@ ARG NCPUS=-1
 RUN install2.r --error --skipmissing --skipinstalled -n "${NCPUS}" \
         sf terra spData units dplyr methods languageserver httpgd jgd jdv rstudioapi processx ps later jsonlite svglite \
     && VSIX_TAG="$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/REditorSupport/vscode-R/releases/latest | sed 's#.*/tag/##')" \
-    && curl -fsSL -o /tmp/vscode-r.vsix "https://github.com/REditorSupport/vscode-R/releases/download/${VSIX_TAG}/r-${VSIX_TAG#v}.vsix" \
+    && VSIX_VERSION="$(printf '%s' "${VSIX_TAG}" | sed 's/^v//')" \
+    && curl -fsSL -o /tmp/vscode-r.vsix "https://github.com/REditorSupport/vscode-R/releases/download/${VSIX_TAG}/r-${VSIX_VERSION}.vsix" \
     && Rscript -e "tf <- '/tmp/vscode-r.vsix'; td <- tempfile(); f <- unzip(tf, list = TRUE)[['Name']]; unzip(tf, files = f[startsWith(f, 'extension/dist/resources/sess/')], exdir = td); install.packages(file.path(td, 'extension/dist/resources/sess'), repos = NULL, type = 'source', quiet = TRUE); unlink(c(tf, td), recursive = TRUE)" \
     && (find /usr/local/lib/R/site-library/*/libs -name '*.so' -exec strip --strip-unneeded {} + 2>/dev/null || true) \
     && rm -rf /usr/local/lib/R/site-library/*/doc /tmp/downloaded_packages

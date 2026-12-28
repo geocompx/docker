@@ -19,7 +19,8 @@ RUN apt-get update \
 # Strip debug symbols from compiled R package shared objects and clean pkgcache in the same layer
 RUN R -e "if (!requireNamespace('pak', quietly = TRUE)) install.packages('pak', repos = 'https://cloud.r-project.org/'); pak::pak(c('sf','terra','spData','units','dplyr','languageserver','httpgd','jgd','jdv','rstudioapi','processx','ps','later','jsonlite','svglite','methods'), upgrade = FALSE)" \
     && VSIX_TAG="$(wget -qO- https://github.com/REditorSupport/vscode-R/releases/latest | grep -o 'releases/tag/v[0-9][^" ]*' | head -1 | sed 's#.*/##')" \
-    && wget -q -O /tmp/vscode-r.vsix "https://github.com/REditorSupport/vscode-R/releases/download/${VSIX_TAG}/r-${VSIX_TAG#v}.vsix" \
+    && VSIX_VERSION="$(printf '%s' "${VSIX_TAG}" | sed 's/^v//')" \
+    && wget -q -O /tmp/vscode-r.vsix "https://github.com/REditorSupport/vscode-R/releases/download/${VSIX_TAG}/r-${VSIX_VERSION}.vsix" \
     && Rscript -e "tf <- '/tmp/vscode-r.vsix'; td <- tempfile(); f <- unzip(tf, list = TRUE)[['Name']]; unzip(tf, files = f[startsWith(f, 'extension/dist/resources/sess/')], exdir = td); install.packages(file.path(td, 'extension/dist/resources/sess'), repos = NULL, type = 'source', quiet = TRUE); unlink(c(tf, td), recursive = TRUE)" \
     && (strip --strip-unneeded /usr/local/lib/R/site-library/*/libs/*.so 2>/dev/null || true) \
     && rm -rf /usr/local/lib/R/site-library/*/doc /tmp/* /root/.cache/R/pkgcache /var/lib/apt/lists/*
