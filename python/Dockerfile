@@ -1,7 +1,7 @@
-ARG PYTHON_BASE_IMAGE=python:3.14-slim-trixie
+ARG PYTHON_BASE_IMAGE=python:3.15-slim-trixie
 FROM ${PYTHON_BASE_IMAGE}
 
-ARG QUARTO_VERSION=1.11.9
+ARG QUARTO_VERSION=1.11.10
 
 LABEL devcontainer.metadata='[{"customizations":{"vscode":{"extensions":["quarto.quarto","ms-python.python","ms-toolsai.jupyter"],"settings":{"python.defaultInterpreterPath":"/usr/local/bin/python"}}}}]'
 
@@ -41,15 +41,16 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
 RUN apt-get update && apt-get install -y --no-install-recommends binutils \
     && wget -q -O /tmp/requirements.txt https://raw.githubusercontent.com/geocompx/geocompy/main/requirements.txt \
     && sed -i 's/==/>=/g' /tmp/requirements.txt \
-    && uv pip install --system --no-cache -r /tmp/requirements.txt seaborn openpyxl statsmodels pyarrow \
-    && (find /usr/local/lib/python3.14/site-packages -name "*.so*" -type f -exec strip --strip-unneeded {} + 2>/dev/null || true) \
-    && (find /usr/local/lib/python3.14/site-packages -type d -name "tests" -prune -exec rm -rf {} + 2>/dev/null || true) \
-    && rm -rf /usr/local/lib/python3.14/site-packages/pyarrow/include \
-              /usr/local/lib/python3.14/site-packages/numpy/_core/include \
-              /usr/local/lib/python3.14/site-packages/numpy/f2py/src \
-              /usr/local/lib/python3.14/site-packages/jupyterlab/galata \
-              /usr/local/lib/python3.14/site-packages/jedi/third_party/django-stubs \
-    && (find /usr/local/lib/python3.14/site-packages -name "*.js.map" -delete 2>/dev/null || true) \
-    && python -c 'import os,hashlib; seen={}; [([os.unlink(p),os.link(seen[h],p)] if h in seen else seen.setdefault(h,p)) for r,_,fs in os.walk("/usr/local/lib/python3.14/site-packages") for f in fs if not os.path.islink(p:=os.path.join(r,f)) and (s:=os.path.getsize(p))>4096 and (h:=(s,hashlib.sha256(open(p,"rb").read()).hexdigest()))]' \
+    && uv pip install --system --no-cache -r /tmp/requirements.txt seaborn openpyxl statsmodels pyarrow polars geopolars \
+    && PY_SITE="$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')" \
+    && (find "${PY_SITE}" -name "*.so*" -type f -exec strip --strip-unneeded {} + 2>/dev/null || true) \
+    && (find "${PY_SITE}" -type d -name "tests" -prune -exec rm -rf {} + 2>/dev/null || true) \
+    && rm -rf "${PY_SITE}/pyarrow/include" \
+              "${PY_SITE}/numpy/_core/include" \
+              "${PY_SITE}/numpy/f2py/src" \
+              "${PY_SITE}/jupyterlab/galata" \
+              "${PY_SITE}/jedi/third_party/django-stubs" \
+    && (find "${PY_SITE}" -name "*.js.map" -delete 2>/dev/null || true) \
+    && python -c 'import os,hashlib,sysconfig; site=sysconfig.get_path("purelib"); seen={}; [([os.unlink(p),os.link(seen[h],p)] if h in seen else seen.setdefault(h,p)) for r,_,fs in os.walk(site) for f in fs if not os.path.islink(p:=os.path.join(r,f)) and (s:=os.path.getsize(p))>4096 and (h:=(s,hashlib.sha256(open(p,"rb").read()).hexdigest()))]' \
     && apt-get purge -y --auto-remove binutils \
     && rm -rf /tmp/requirements.txt /var/lib/apt/lists/*
