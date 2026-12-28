@@ -1,7 +1,7 @@
 FROM ghcr.io/geocompx/rocker-rpy
 
 # Install latest stable Julia via official juliaup (avoids rocker install_julia.sh arch='unknown' 404)
-RUN curl -fsSL https://install.julialang.org | sh -s -- -y --default-channel release --path /usr/local/julia \
+RUN wget -qO- https://install.julialang.org | sh -s -- -y --default-channel release --path /usr/local/julia \
     && ln -sf /usr/local/julia/bin/julia /usr/local/bin/julia \
     && ln -sf /usr/local/julia/bin/juliaup /usr/local/bin/juliaup \
     && julia --version
