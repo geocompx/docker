@@ -1,7 +1,5 @@
-ARG PYTHON_BASE_IMAGE=python:3.15-slim-trixie
+ARG PYTHON_BASE_IMAGE=python:3.15-slim-trixie@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 FROM ${PYTHON_BASE_IMAGE}
-
-ARG QUARTO_VERSION=1.11.10
 
 LABEL devcontainer.metadata='[{"customizations":{"vscode":{"extensions":["quarto.quarto","ms-python.python","ms-toolsai.jupyter"],"settings":{"python.defaultInterpreterPath":"/usr/local/bin/python"}}}}]'
 
@@ -26,6 +24,7 @@ RUN printf "path-exclude /usr/share/doc/*\npath-exclude /usr/share/man/*\npath-e
     && chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg \
     && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list \
     && arch="$(dpkg --print-architecture)" \
+    && QUARTO_VERSION="$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/quarto-dev/quarto-cli/releases/latest | sed 's#.*/tag/v##')" \
     && wget -q "https://github.com/quarto-dev/quarto-cli/releases/download/v${QUARTO_VERSION}/quarto-${QUARTO_VERSION}-linux-${arch}.deb" \
     && apt-get update \
     && apt-get install -y --no-install-recommends gh "./quarto-${QUARTO_VERSION}-linux-${arch}.deb" \
@@ -34,7 +33,7 @@ RUN printf "path-exclude /usr/share/doc/*\npath-exclude /usr/share/man/*\npath-e
     && rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/locale/* /var/lib/apt/lists/*
 
 # Install uv for fast Python package & project management
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+COPY --from=ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f /uv /uvx /usr/local/bin/
 
 # Install requirements using uv, strip debug symbols from compiled C/C++ shared libraries,
 # prune bundled package unit test suites/C++ headers, and hardlink duplicate files in site-packages

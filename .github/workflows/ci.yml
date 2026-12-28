@@ -124,11 +124,14 @@ jobs:
         with:
           r-version: 'release'
 
-      - name: Install R dependencies
-        run: R -e "install.packages(c('rmarkdown', 'readr', 'knitr', 'gert'))"
+      - name: Setup Quarto
+        uses: quarto-dev/setup-quarto@v1
 
-      - name: Run cron script to update README.Rmd
-        run: Rscript -e "rmarkdown::render('README.Rmd')"
+      - name: Install R dependencies
+        run: R -e "install.packages(c('readr', 'knitr', 'gert'))"
+
+      - name: Render README.qmd
+        run: quarto render README.qmd
         env:
           GITHUB_PAT: ${{ secrets.PAT_FOR_PUSH || secrets.GITHUB_TOKEN }}
 
@@ -137,5 +140,5 @@ jobs:
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           git add README.md
-          git commit -m "docs: render README.md from Rmd [skip ci]" || echo "No changes to commit"
+          git commit -m "docs: render README.md from README.qmd [skip ci]" || echo "No changes to commit"
           git push || echo "No changes to push"

@@ -1,6 +1,5 @@
 # Slim custom geospatial image built from rocker/r-ver, without RStudio or heavy CLI tools
-ARG R_VER=4.6.2
-FROM rocker/r-ver:${R_VER}
+FROM rocker/r-ver:4.6.2@sha256:110cf95959f349835d9885b80772332a2bae4512c19afce99828d4a194ebe84c
 
 ENV GDAL_NUM_THREADS="ALL_CPUS" \
     GDAL_CACHEMAX="512" \
@@ -24,12 +23,11 @@ RUN apt-get update \
 # R packages: geocompx/geocompkg Imports + VS Code R extension (vscode-R v3+) dependencies
 # Strip binary .so files and static vignettes in the same layer to reduce image size
 ARG NCPUS=-1
+COPY scripts/install-sess.sh /tmp/install-sess.sh
+
 RUN install2.r --error --skipmissing --skipinstalled -n "${NCPUS}" \
         sf terra spData units dplyr methods languageserver httpgd jgd jdv rstudioapi processx ps later jsonlite svglite \
-    && VSIX_TAG="$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/REditorSupport/vscode-R/releases/latest | sed 's#.*/tag/##')" \
-    && VSIX_VERSION="$(printf '%s' "${VSIX_TAG}" | sed 's/^v//')" \
-    && curl -fsSL -o /tmp/vscode-r.vsix "https://github.com/REditorSupport/vscode-R/releases/download/${VSIX_TAG}/r-${VSIX_VERSION}.vsix" \
-    && Rscript -e "tf <- '/tmp/vscode-r.vsix'; td <- tempfile(); f <- unzip(tf, list = TRUE)[['Name']]; unzip(tf, files = f[startsWith(f, 'extension/dist/resources/sess/')], exdir = td); install.packages(file.path(td, 'extension/dist/resources/sess'), repos = NULL, type = 'source', quiet = TRUE); unlink(c(tf, td), recursive = TRUE)" \
+    && sh /tmp/install-sess.sh \
     && (find /usr/local/lib/R/site-library/*/libs -name '*.so' -exec strip --strip-unneeded {} + 2>/dev/null || true) \
     && rm -rf /usr/local/lib/R/site-library/*/doc /tmp/downloaded_packages
 

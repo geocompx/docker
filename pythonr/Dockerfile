@@ -70,13 +70,12 @@ RUN curl --proto '=https' --tlsv1.2 -LsSf https://github.com/eitsupi/arf/release
 
 # Parallel source build via MAKEFLAGS, strip .so debug symbols, prune static vignettes & googlePolylines Boost header cache,
 # hardlink duplicate files, and assert zero missing shared libraries across all installed R .so objects
+COPY scripts/install-sess.sh /tmp/install-sess.sh
+
 RUN export MAKEFLAGS="-j$(nproc)" && \
     R -e "install.packages('pak')" && \
     Rscript -e "options(pkg.sysreqs = FALSE, repos = c(geocompx = 'https://geocompx.r-universe.dev', mlrorg = 'https://mlr-org.r-universe.dev', getOption('repos'))); pak::pak(c('sf', 'geocompkg', 'languageserver', 'httpgd', 'jgd', 'rstudioapi', 'processx', 'ps', 'later', 'jsonlite', 'svglite', 'reticulate'), dependencies = TRUE); pak::pak('jdv')" && \
-    VSIX_TAG="$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/REditorSupport/vscode-R/releases/latest | sed 's#.*/tag/##')" \
-    && VSIX_VERSION="$(printf '%s' "${VSIX_TAG}" | sed 's/^v//')" \
-    && curl -fsSL -o /tmp/vscode-r.vsix "https://github.com/REditorSupport/vscode-R/releases/download/${VSIX_TAG}/r-${VSIX_VERSION}.vsix" \
-    && Rscript -e "tf <- '/tmp/vscode-r.vsix'; td <- tempfile(); f <- unzip(tf, list = TRUE)[['Name']]; unzip(tf, files = f[startsWith(f, 'extension/dist/resources/sess/')], exdir = td); install.packages(file.path(td, 'extension/dist/resources/sess'), repos = NULL, type = 'source', quiet = TRUE); unlink(c(tf, td), recursive = TRUE)" && \
+    sh /tmp/install-sess.sh && \
     ! (LD_LIBRARY_PATH="/opt/R/current/lib/R/lib:${LD_LIBRARY_PATH}" ldd /opt/R/current/lib/R/library/*/libs/*.so 2>/dev/null | grep "not found") && \
     (strip --strip-unneeded /opt/R/current/lib/R/library/*/libs/*.so 2>/dev/null || true) && \
     rm -rf /opt/R/current/lib/R/library/*/doc \

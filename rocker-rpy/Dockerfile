@@ -25,7 +25,7 @@ ENV QUARTO_PYTHON=/usr/bin/python \
     PYOGRIO_USE_ARROW="1"
 
 # Install uv for fast parallel Python wheel resolution
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+COPY --from=ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f /uv /uvx /usr/local/bin/
 
 # Install project requirements globally using uv, strip debug symbols, and prune test directories
 RUN wget -q -O /tmp/requirements.txt https://github.com/geocompx/geocompy/raw/refs/heads/main/requirements.txt \
