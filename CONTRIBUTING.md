@@ -45,7 +45,7 @@ docker run --rm ghcr.io/geocompx/pythonr:latest bash -c \
 
 ## Guidelines for Dockerfile Changes
 
-* **Keep layers self-contained:** Clean temporary files (`/var/lib/apt/lists/*`, `/tmp/*`, `/root/.cache/*`, R package `help/` and `doc/` directories) in the **same `RUN` instruction** where packages are installed so intermediate layers do not bloat the final image.
-* **Prefer pre-compiled binaries:** Use Posit Package Manager (`https://packagemanager.posit.co/cran/__linux__/noble/latest`) for R packages on Ubuntu Noble images and `uv pip install --no-cache` for Python wheels.
-* **Runtime vs. `-dev` headers in `pythonr`:** `pythonr/Dockerfile` purges C/C++ `-dev` header packages at the end of its build to save ~300 MB, and verifies all `.so` files with `ldd` at build time. Users installing pre-compiled PPM binary R packages or Python wheels do not need `-dev` headers; users compiling source C/C++ spatial packages at runtime can run `apt-get update && apt-get install -y libgdal-dev libgeos-dev libproj-dev libudunits2-dev`.
-* **Update documentation:** If you add or rename an image, update [`README.Rmd`](README.Rmd) and render [`README.md`](README.md) with `Rscript -e "rmarkdown::render('README.Rmd')"`.
+* Keep layers self-contained: Clean temporary files (`/var/lib/apt/lists/*`, `/tmp/*`, `/root/.cache/*`, R package `help/` and `doc/` directories) in the **same `RUN` instruction** where packages are installed so intermediate layers do not bloat the final image.
+* Prefer pre-compiled binaries: Use Posit Package Manager (`https://packagemanager.posit.co/cran/__linux__/noble/latest`) for R packages on Ubuntu Noble images and `uv pip install --no-cache` for Python wheels.
+* Runtime vs. `-dev` headers in `pythonr`: `pythonr/Dockerfile` purges C/C++ `-dev` header packages at the end of its build to save ~300 MB, and verifies all `.so` files with `ldd` at build time. Users installing pre-compiled PPM binary R packages or Python wheels do not need `-dev` headers. Users compiling source C/C++ spatial packages at runtime can run `apt-get update && apt-get install -y libgdal-dev libgeos-dev libproj-dev libudunits2-dev`.
+* Update documentation: If you add or rename an image, update [`README.qmd`](README.qmd) and render [`README.md`](README.md) with `quarto render README.qmd`.

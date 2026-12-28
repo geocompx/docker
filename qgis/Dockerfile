@@ -1,4 +1,4 @@
-FROM rocker/geospatial:dev-osgeo
+FROM rocker/geospatial:dev-osgeo@sha256:ec11e6e82cad929c0ee8638b924bcfdf78553416cd3ec2b8e50587658aafc5c6
 # ARG only sets the ENV var during the build session whereas ENV also keeps it in the containers later on
 ARG DEBIAN_FRONTEND=noninteractive
 

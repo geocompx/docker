@@ -1,4 +1,4 @@
-FROM rocker/geospatial:latest
+FROM rocker/geospatial:latest@sha256:ab90a092c2390d3e236ad323ca125564a122401c2bc7efcea0dfab096309646b
 
 LABEL org.opencontainers.image.authors="Robin Lovelace <rob00x@gmail.com>, Jakub Nowosad <nowosad.jakub@gmail.com>" \
       org.opencontainers.image.source="https://github.com/geocompx/docker" \
@@ -17,11 +17,10 @@ RUN apt-get update \
 
 # Install essential geocompkg Imports + VS Code R extension (vscode-R v3+) session/plot/LSP dependencies
 # Strip debug symbols from compiled R package shared objects and clean pkgcache in the same layer
+COPY scripts/install-sess.sh /tmp/install-sess.sh
+
 RUN R -e "if (!requireNamespace('pak', quietly = TRUE)) install.packages('pak', repos = 'https://cloud.r-project.org/'); pak::pak(c('sf','terra','spData','units','dplyr','languageserver','httpgd','jgd','jdv','rstudioapi','processx','ps','later','jsonlite','svglite','methods'), upgrade = FALSE)" \
-    && VSIX_TAG="$(wget -qO- https://github.com/REditorSupport/vscode-R/releases/latest | grep -o 'releases/tag/v[0-9][^" ]*' | head -1 | sed 's#.*/##')" \
-    && VSIX_VERSION="$(printf '%s' "${VSIX_TAG}" | sed 's/^v//')" \
-    && wget -q -O /tmp/vscode-r.vsix "https://github.com/REditorSupport/vscode-R/releases/download/${VSIX_TAG}/r-${VSIX_VERSION}.vsix" \
-    && Rscript -e "tf <- '/tmp/vscode-r.vsix'; td <- tempfile(); f <- unzip(tf, list = TRUE)[['Name']]; unzip(tf, files = f[startsWith(f, 'extension/dist/resources/sess/')], exdir = td); install.packages(file.path(td, 'extension/dist/resources/sess'), repos = NULL, type = 'source', quiet = TRUE); unlink(c(tf, td), recursive = TRUE)" \
+    && sh /tmp/install-sess.sh \
     && (strip --strip-unneeded /usr/local/lib/R/site-library/*/libs/*.so 2>/dev/null || true) \
     && rm -rf /usr/local/lib/R/site-library/*/doc /tmp/* /root/.cache/R/pkgcache /var/lib/apt/lists/*
 
